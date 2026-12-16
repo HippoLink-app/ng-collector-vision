@@ -1,0 +1,42 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # Angular packages pin each other to exact versions, so bumping one alone
+      # makes `npm ci` fail with ERESOLVE. A group only applies to one kind of
+      # update, hence the version/security pairs.
+      angular:
+        applies-to: version-updates
+        patterns:
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - '@schematics/angular'
+          - ng-packagr
+      angular-security:
+        applies-to: security-updates
+        patterns:
+          - '@angular/*'
+          - '@angular-devkit/*'
+          - '@schematics/angular'
+          - ng-packagr
+      minor-and-patch:
+        applies-to: version-updates
+        patterns:
+          - '*'
+        update-types:
+          - minor
+          - patch
+      other-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
+    ignore:
+      # Angular 22 requires TypeScript >=6.0 <6.1. Revisit when upgrading
+      # Angular. Security updates are not affected by update-types.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
